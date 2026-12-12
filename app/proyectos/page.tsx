@@ -17,7 +17,7 @@ export default function Proyectos() {
         lines={["Proyectos", "& I+D"]}
         tail=".build"
         intro="Lo que la comunidad construye y publica: proyectos tecnológicos open source y una tesis de grado sobre rollups optimistas con OP Stack."
-        code="CONTRATOS DESPLEGADOS · REPOSITORIOS PÚBLICOS: 03"
+        code={`REPOSITORIOS PÚBLICOS: ${String(PROJECTS.length).padStart(2, "0")}`}
       />
 
       <Reveal className="relative z-[2] bg-ink text-cloud">

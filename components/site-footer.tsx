@@ -33,6 +33,16 @@ export default function SiteFooter() {
           <a href={ORG.github} target="_blank" rel="noreferrer" className="text-lg underline-offset-4 hover:underline">
             github.com/Cryptocoders-team ↗
           </a>
+          <p className="micro mt-6 text-cloud/50">Canales de comunidad</p>
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+            {ORG.community.map((channel) => (
+              <li key={channel.label}>
+                <a href={channel.href} target="_blank" rel="noreferrer" className="text-sm underline-offset-4 hover:underline">
+                  {channel.label} <span aria-hidden>↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
           <p className="micro mt-10 text-cloud/50">
             Fundado {ORG.founded} · {ORG.city}
           </p>

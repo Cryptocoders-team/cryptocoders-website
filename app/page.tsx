@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { ORG, STATS, TIMELINE, NAV, IMPACT } from "@/lib/content";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { ORG, STATS, TIMELINE, NAV, IMPACT, ALLIES, MEMBERS, ADVISOR, PROJECTS, RESEARCH } from "@/lib/content";
+import { formatEventDate, getNextOpenEvent } from "@/lib/events";
 import { Markers, PageShell, SectionHead, Ticker } from "@/components/ui";
 import SplitTitle from "@/components/fx/split-title";
 import Scramble from "@/components/fx/scramble";
@@ -17,14 +20,33 @@ const RULES = [
   "Code is law · comunidad es poder",
 ];
 
-const EVENTS = TIMELINE.flatMap((y) => y.events.map((e) => e.title.split(" · ")[0]));
-const UNIQUE_EVENTS = Array.from(new Set(EVENTS));
+const HISTORICAL_EVENTS = TIMELINE.flatMap((y) => y.events.map((e) => e.title.split(" · ")[0]));
+const UNIQUE_EVENTS = Array.from(new Set(HISTORICAL_EVENTS));
+const PEOPLE_COUNT = MEMBERS.length + Number(Boolean(ADVISOR));
+const RESEARCH_COUNT = Number(Boolean(RESEARCH));
 
 const INDEX = [
-  { ...NAV[1], desc: "2023 → presente. Bootcamps, ferias, buildathons y alianzas.", meta: "4 fases" },
-  { ...NAV[2], desc: "Seis integrantes y un asesor docente construyendo comunidad.", meta: "07 personas" },
-  { ...NAV[3], desc: "Proyectos open source e investigación sobre rollups.", meta: "3 + 1 tesis" },
-  { ...NAV[4], desc: "Comunidades aliadas en Bolivia, LATAM y el mundo.", meta: "10 aliados" },
+  {
+    ...NAV[1],
+    desc: `${TIMELINE[0]?.year ?? ""} → presente. Bootcamps, ferias, buildathons y alianzas.`,
+    meta: `${TIMELINE.length} fases`,
+  },
+  { ...NAV[2], desc: "Encuentros, bootcamps y talleres de la comunidad.", meta: "Agenda" },
+  {
+    ...NAV[3],
+    desc: `${MEMBERS.length} integrantes y ${ADVISOR ? ADVISOR.role.toLowerCase() : "la comunidad"} construyendo en equipo.`,
+    meta: `${String(PEOPLE_COUNT).padStart(2, "0")} personas`,
+  },
+  {
+    ...NAV[4],
+    desc: "Proyectos open source e investigación sobre rollups.",
+    meta: `${PROJECTS.length} + ${RESEARCH_COUNT} tesis`,
+  },
+  {
+    ...NAV[5],
+    desc: "Comunidades aliadas en Bolivia, LATAM y el mundo.",
+    meta: `${ALLIES.length} aliados`,
+  },
 ];
 
 export default function Home() {
@@ -203,34 +225,60 @@ export default function Home() {
         </section>
       </Reveal>
 
-      {/* ---------- CTA ---------- */}
-      <section className="relative z-[2] overflow-hidden bg-red text-white">
-        <div className="wrap grid gap-10 py-20 md:grid-cols-[1.5fr_1fr] md:items-end md:py-28">
-          <div>
-            <p className="micro text-white/70">En curso · I/2026</p>
-            <h2 className="display mt-4 text-[clamp(44px,7.5vw,120px)]">
-              Bootcamp
-              <br />
-              5ta edición
-            </h2>
-          </div>
-          <div>
-            <p className="max-w-md leading-relaxed text-white/85">
-              Solidity, smart contracts, rollups y producto Web3. Únete a la próxima cohorte y construye con la comunidad.
-            </p>
-            <a
-              href={ORG.github}
-              target="_blank"
-              rel="noreferrer"
-              className="btn mt-8 bg-white text-ink [--btn-hover:var(--ink)] hover:text-white"
-            >
-              Seguir en GitHub <span aria-hidden>↗</span>
-            </a>
-          </div>
-        </div>
-        <span className="dither pointer-events-none absolute -right-10 top-0 h-full w-1/3 text-white/25" aria-hidden />
-      </section>
+      <Suspense fallback={<HomeEventCtaFallback />}>
+        <HomeEventCta />
+      </Suspense>
     </PageShell>
+  );
+}
+
+async function HomeEventCta() {
+  await connection();
+  const event = getNextOpenEvent(Date.now());
+
+  return (
+    <section className="relative z-[2] overflow-hidden bg-red text-white">
+      <div className="wrap grid gap-10 py-20 md:grid-cols-[1.5fr_1fr] md:items-end md:py-28">
+        <div>
+          <p className="event-meta font-semibold text-white/80">{event ? "Inscripciones abiertas" : "Agenda de la comunidad"}</p>
+          <h2 className="display mt-4 text-[clamp(44px,7.5vw,120px)]">
+            {event ? (
+              event.title
+            ) : (
+              <>
+                Próximos
+                <br />
+                eventos
+              </>
+            )}
+          </h2>
+          {event?.startsAt && <p className="event-meta mt-5 text-white/80">{formatEventDate(event.startsAt)}</p>}
+        </div>
+        <div>
+          <p className="max-w-md leading-relaxed text-white/85">
+            {event?.summary ?? "Consulta la agenda para ver los próximos encuentros, talleres y convocatorias de cryptocoders."}
+          </p>
+          <Link
+            href={event ? `/eventos/${event.slug}` : "/eventos"}
+            className="btn mt-8 bg-white text-ink [--btn-hover:var(--ink)] hover:text-white"
+          >
+            {event ? "Ver convocatoria" : "Explorar eventos"} <span aria-hidden>→</span>
+          </Link>
+        </div>
+      </div>
+      <span className="dither pointer-events-none absolute -right-10 top-0 h-full w-1/3 text-white/25" aria-hidden />
+    </section>
+  );
+}
+
+function HomeEventCtaFallback() {
+  return (
+    <section className="relative z-[2] overflow-hidden bg-red text-white" aria-busy="true" aria-label="Cargando agenda">
+      <div className="wrap grid gap-10 py-20 md:grid-cols-[1.5fr_1fr] md:items-end md:py-28">
+        <div className="h-32 animate-pulse bg-white/10" />
+        <div className="h-24 animate-pulse bg-white/10" />
+      </div>
+    </section>
   );
 }
 

@@ -9,21 +9,36 @@ import Logo from "./logo";
 
 export default function SiteHeader() {
   const pathname = usePathname();
-  const current = NAV.findIndex((n) => n.href === pathname);
+  const current = NAV.findIndex(
+    (item) => pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`)),
+  );
   const bar = useRef<HTMLSpanElement>(null);
   const items = useRef<(HTMLAnchorElement | null)[]>([]);
   const [open, setOpen] = useState(false);
 
   // Indicador rojo que se desliza hasta el enlace activo
   useEffect(() => {
-    const el = items.current[current];
-    if (!bar.current || !el) return;
-    animate(bar.current, {
-      x: el.offsetLeft,
-      width: el.offsetWidth,
-      duration: 700,
-      ease: "inOutExpo",
-    });
+    const syncIndicator = (duration: number) => {
+      const indicator = bar.current;
+      const activeItem = current >= 0 ? items.current[current] : null;
+      if (!indicator) return;
+      if (!activeItem) {
+        indicator.style.visibility = "hidden";
+        return;
+      }
+      indicator.style.visibility = "visible";
+      animate(indicator, {
+        x: activeItem.offsetLeft,
+        width: activeItem.offsetWidth,
+        duration,
+        ease: "inOutExpo",
+      });
+    };
+
+    syncIndicator(700);
+    const onResize = () => syncIndicator(0);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, [current]);
 
   const direction = (i: number) => (i > current ? ["nav-forward"] : ["nav-back"]);
@@ -38,7 +53,7 @@ export default function SiteHeader() {
           <Logo className="h-7 w-auto" />
         </Link>
 
-        <nav className="relative hidden md:block" aria-label="Principal">
+        <nav className="relative hidden lg:block" aria-label="Principal">
           <ul className="flex items-center">
             {NAV.map((n, i) => (
               <li key={n.href}>
@@ -49,7 +64,7 @@ export default function SiteHeader() {
                   href={n.href}
                   transitionTypes={direction(i)}
                   aria-current={i === current ? "page" : undefined}
-                  className={`group flex items-baseline gap-1.5 px-4 py-2 text-[13px] font-medium transition-colors ${
+                  className={`group flex items-baseline gap-1.5 px-3 py-2 text-[13px] font-medium transition-colors ${
                     i === current ? "text-ink" : "text-steel hover:text-ink"
                   }`}
                 >
@@ -59,21 +74,26 @@ export default function SiteHeader() {
               </li>
             ))}
           </ul>
-          <span ref={bar} className="absolute -bottom-[13px] left-0 h-[3px] w-0 bg-red" aria-hidden />
+          <span
+            ref={bar}
+            className="absolute -bottom-[13px] left-0 h-[3px] w-0 bg-red"
+            style={{ visibility: current >= 0 ? "visible" : "hidden" }}
+            aria-hidden
+          />
         </nav>
 
         <a
           href="https://github.com/Cryptocoders-team"
           target="_blank"
           rel="noreferrer"
-          className="btn btn-solid hidden !py-2.5 md:inline-flex"
+          className="btn btn-solid hidden !py-2.5 xl:inline-flex"
         >
           GitHub <span aria-hidden>↗</span>
         </a>
 
         <button
           type="button"
-          className="mono flex items-center gap-2 text-xs md:hidden"
+          className="mono flex items-center gap-2 text-xs lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           onClick={() => setOpen((v) => !v)}
@@ -87,7 +107,7 @@ export default function SiteHeader() {
       </div>
 
       {open && (
-        <nav id="mobile-nav" className="wrap border-t border-ink/10 pb-6 md:hidden" aria-label="Principal">
+        <nav id="mobile-nav" className="wrap border-t border-ink/10 pb-6 lg:hidden" aria-label="Principal">
           <ul>
             {NAV.map((n, i) => (
               <li key={n.href} className="border-b border-ink/10">
