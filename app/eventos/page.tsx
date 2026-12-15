@@ -2,14 +2,26 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import Link from "next/link";
-import { ORG } from "@/lib/content";
-import { eventStatusLabel, formatEventDate, getPastEvents, getUpcomingEvents } from "@/lib/events";
+import { KIND_LABEL, ORG, TIMELINE } from "@/lib/content";
+import { getEffectiveEventStatus, getPastEvents, getUpcomingEvents } from "@/lib/events";
+import { EventFeatureCard } from "@/components/event-view";
 import { PageHero, PageShell } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Eventos",
-  description: "Próximos encuentros, bootcamps y actividades de la comunidad cryptocoders.",
+  description: "Próximos encuentros, talleres, bootcamps y archivo de actividades de la comunidad cryptocoders.",
 };
+
+const ARCHIVE_ITEMS = [...TIMELINE]
+  .reverse()
+  .flatMap((yearBlock) =>
+    [...yearBlock.events].reverse().map((item, idx) => ({
+      id: `${yearBlock.year}-${idx}-${item.title}`,
+      year: yearBlock.year,
+      phase: yearBlock.phase,
+      ...item,
+    })),
+  );
 
 export default function Eventos() {
   return (
@@ -18,7 +30,7 @@ export default function Eventos() {
         label="Agenda:"
         lines={["Eventos", "& talleres"]}
         tail=".meetup"
-        intro="Encuentros, bootcamps y actividades de la comunidad. Las convocatorias abiertas muestran aquí su fecha, modalidad y enlace de inscripción."
+        intro="Encuentros, bootcamps y actividades de la comunidad. Aquí encuentras las próximas convocatorias y el registro de eventos realizados."
         code="AGENDA · CRYPTOCODERS"
       />
 
@@ -43,48 +55,36 @@ async function EventCalendar() {
           <h2 className="display flex items-baseline gap-4 text-[clamp(32px,5vw,72px)]">
             <span className="mono text-sm text-red">01</span>Próximos eventos
           </h2>
-          <span className="micro max-w-xs text-steel">Convocatorias y encuentros</span>
+          <span className="micro max-w-xs text-steel">Convocatorias y próximamente</span>
         </div>
         {upcoming.length ? (
-          <ul className="mt-8 grid gap-4 md:grid-cols-2">
+          <ul className="mt-8 space-y-6">
             {upcoming.map((event, index) => (
               <li key={event.slug}>
-                <Link
-                  href={`/eventos/${event.slug}`}
-                  className="group flex min-h-64 flex-col justify-between border border-ink/15 bg-paper/80 p-6 transition-colors hover:border-ink"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <span className="event-meta font-semibold text-red">{eventStatusLabel(event.status)}</span>
-                    <span className="mono text-xs text-steel">{String(index + 1).padStart(2, "0")}</span>
-                  </div>
-                  <div className="py-8">
-                    <h3 className="display text-4xl md:text-5xl">{event.title}</h3>
-                    <p className="event-meta mt-4 text-steel">
-                      {formatEventDate(event.startsAt)} · {event.modality ?? "Modalidad por confirmar"}
-                    </p>
-                    {event.location && <p className="event-meta mt-1 text-steel">{event.location}</p>}
-                  </div>
-                  <span className="mono flex items-center justify-between border-t border-ink/15 pt-4 text-xs">
-                    <span>Ver detalles</span>
-                    <span aria-hidden className="text-xl transition-transform group-hover:translate-x-1">
-                      →
-                    </span>
-                  </span>
-                </Link>
+                <EventFeatureCard
+                  event={event}
+                  status={getEffectiveEventStatus(event, now)}
+                  index={index}
+                  tone="light"
+                />
               </li>
             ))}
           </ul>
         ) : (
-          <div className="mt-8 border border-ink/15 bg-paper/80 p-8 md:p-12">
-            <p className="display text-4xl md:text-6xl">Aún no hay eventos publicados</p>
+          <div className="mt-8 border border-ink/15 bg-paper/85 p-8 md:p-12">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="micro bg-blue px-2.5 py-1 text-white">Próximamente</span>
+              <span className="micro text-steel">Estado · En preparación</span>
+            </div>
+            <p className="display mt-6 text-[clamp(34px,5vw,64px)]">Próximas convocatorias en camino</p>
             <p className="event-meta mt-5 max-w-2xl text-ink/75">
-              Cuando se abra una convocatoria, aparecerán aquí su fecha, modalidad y detalles de inscripción. Mientras tanto,
-              puedes seguir los avisos en nuestros canales de comunidad.
+              Estamos preparando los próximos talleres, meetups y bootcamps de la comunidad. Cuando se abra una nueva
+              convocatoria, aparecerán aquí su fecha, lugar, modalidad y enlace de registro.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               {ORG.community.slice(0, 2).map((channel) => (
                 <a key={channel.label} href={channel.href} target="_blank" rel="noreferrer" className="btn btn-ghost">
-                  {channel.label} <span aria-hidden>↗</span>
+                  Avisos en {channel.label} <span aria-hidden>↗</span>
                 </a>
               ))}
             </div>
@@ -92,33 +92,65 @@ async function EventCalendar() {
         )}
       </section>
 
-      {past.length > 0 && (
-        <section className="bg-ink py-16 text-cloud md:py-24">
-          <div className="wrap">
-            <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-cloud pb-4">
-              <h2 className="display flex items-baseline gap-4 text-[clamp(32px,5vw,72px)]">
-                <span className="mono text-sm text-red">02</span>Archivo
-              </h2>
-              <span className="micro max-w-xs text-cloud/60">Actividades anteriores</span>
-            </div>
-            <ul className="mt-8 divide-y divide-cloud/15 border-y border-cloud/15">
-              {past.map((event) => (
+      <section className="bg-ink py-16 text-cloud md:py-24">
+        <div className="wrap">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-cloud pb-4">
+            <h2 className="display flex items-baseline gap-4 text-[clamp(32px,5vw,72px)]">
+              <span className="mono text-sm text-red">02</span>Eventos pasados
+            </h2>
+            <span className="micro max-w-xs text-cloud/60">Archivo y actividades realizadas</span>
+          </div>
+
+          {past.length > 0 && (
+            <ul className="mt-8 space-y-6">
+              {past.map((event, index) => (
                 <li key={event.slug}>
-                  <Link
-                    href={`/eventos/${event.slug}`}
-                    className="grid gap-2 py-5 transition-colors hover:text-white md:grid-cols-[1fr_auto] md:items-center"
-                  >
-                    <span className="text-xl font-semibold">{event.title}</span>
-                    <span className="event-meta text-cloud/60">
-                      {formatEventDate(event.startsAt)} · {eventStatusLabel(event.status)}
+                  <EventFeatureCard
+                    event={event}
+                    status={getEffectiveEventStatus(event, now)}
+                    index={index}
+                    tone="dark"
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="mt-14">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-cloud/20 pb-4">
+              <div>
+                <p className="micro text-red">Registro histórico</p>
+                <p className="event-meta mt-1 text-cloud/70">
+                  Actividades de la comunidad desde {TIMELINE[0]?.year ?? "2023"} hasta hoy.
+                </p>
+              </div>
+              <Link href="/trayectoria" className="btn border border-cloud/40 text-cloud [--btn-hover:var(--red)] hover:border-red">
+                Ver trayectoria completa <span aria-hidden>→</span>
+              </Link>
+            </div>
+
+            <ul className="mt-6 grid gap-px border border-cloud/15 bg-cloud/15 md:grid-cols-2 lg:grid-cols-3">
+              {ARCHIVE_ITEMS.map((item) => (
+                <li key={item.id} className="flex flex-col justify-between gap-4 bg-ink p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="micro border border-cloud/25 px-2 py-0.5 text-cloud/80">
+                      {KIND_LABEL[item.kind]}
                     </span>
-                  </Link>
+                    <span className="mono text-xs text-cloud/50">{item.year}</span>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold leading-snug text-white">{item.title}</h3>
+                    <p className="micro mt-2 text-cloud/55">
+                      {item.when ? `${item.when} · ` : ""}
+                      {item.phase}
+                    </p>
+                  </div>
                 </li>
               ))}
             </ul>
           </div>
-        </section>
-      )}
+        </div>
+      </section>
     </div>
   );
 }
