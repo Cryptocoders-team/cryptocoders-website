@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { ORG, STATS, TIMELINE, NAV, IMPACT, ALLIES, MEMBERS, ADVISOR, PROJECTS, RESEARCH } from "@/lib/content";
-import { formatEventDate, getNextOpenEvent } from "@/lib/events";
+import { formatEventSchedule, getNextOpenEvent } from "@/lib/events";
 import { Markers, PageShell, SectionHead, Ticker } from "@/components/ui";
 import SplitTitle from "@/components/fx/split-title";
 import Scramble from "@/components/fx/scramble";
@@ -256,7 +256,9 @@ async function HomeEventCta() {
               </>
             )}
           </h2>
-          {event?.startsAt && <p className="event-meta mt-5 text-white/80">{formatEventDate(event.startsAt)}</p>}
+          {(event?.scheduleLabel || event?.startsAt) && (
+            <p className="event-meta mt-5 text-white/80">{formatEventSchedule(event)}</p>
+          )}
         </div>
         <div>
           <p className="max-w-md leading-relaxed text-white/85">
