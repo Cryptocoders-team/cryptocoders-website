@@ -232,9 +232,13 @@ export default function Home() {
   );
 }
 
-async function HomeEventCta() {
+async function getHomeEvent() {
   await connection();
-  const event = getNextOpenEvent(Date.now());
+  return getNextOpenEvent(Date.now());
+}
+
+async function HomeEventCta() {
+  const event = await getHomeEvent();
 
   return (
     <section className="relative z-[2] overflow-hidden bg-red text-white">

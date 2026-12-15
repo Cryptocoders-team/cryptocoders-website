@@ -3,16 +3,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Link from "next/link";
 import { ORG } from "@/lib/content";
-import { eventStatusLabel, formatEventDate, getPublicEvent, getPublicEvents } from "@/lib/events";
+import { eventStatusLabel, formatEventDate, getPublicEvent } from "@/lib/events";
 import { PageHero, PageShell } from "@/components/ui";
 
 type EventRouteProps = { params: Promise<{ slug: string }> };
-
-export const dynamicParams = true;
-
-export function generateStaticParams() {
-  return getPublicEvents().map((event) => ({ slug: event.slug }));
-}
 
 export async function generateMetadata({ params }: EventRouteProps): Promise<Metadata> {
   const { slug } = await params;
