@@ -16,6 +16,7 @@ export type CommunityEvent = {
   location?: string;
   admission?: string;
   registrationUrl?: string;
+  registrationEmbedUrl?: string;
   registrationOpenLabel?: string;
   registrationLabel?: string;
   registrationNote?: string;
@@ -60,6 +61,7 @@ export const EVENTS: CommunityEvent[] = [
     location: "Auditorio de Informática, UMSA · Piso 6 · La Paz",
     admission: "Registro previo en Luma",
     registrationUrl: "https://luma.com/xzvgbewd",
+    registrationEmbedUrl: "https://luma.com/embed/event/evt-NEEQIzmojrCV18p/simple",
     registrationOpenLabel: "Regístrate aquí",
     registrationLabel: "Registro en Luma",
     detailNoteTitle: "Invitación",
