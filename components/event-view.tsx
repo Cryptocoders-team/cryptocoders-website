@@ -134,6 +134,62 @@ export function EventTalksList({
   );
 }
 
+export function EventRegistrationEmbed({
+  embedUrl,
+  fallbackUrl,
+  title,
+}: {
+  embedUrl: string;
+  fallbackUrl?: string;
+  title: string;
+}) {
+  return (
+    <div className="brackets group/embed border border-ink/20 bg-paper/95 transition-[border-color,box-shadow] duration-500 hover:border-ink hover:shadow-[8px_8px_0_0_var(--ink)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/15 px-4 py-3">
+        <span className="micro flex items-center gap-2 text-red">
+          <span className="blink inline-block size-2 bg-red" aria-hidden />
+          Registro directo · Luma
+        </span>
+        <div className="flex items-center gap-4">
+          {fallbackUrl && (
+            <a
+              href={fallbackUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="micro group/link flex items-center gap-1 text-steel transition-colors hover:text-ink"
+            >
+              Abrir en Luma
+              <span
+                aria-hidden
+                className="inline-block transition-transform duration-300 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5"
+              >
+                ↗
+              </span>
+            </a>
+          )}
+          <SpinCross className="!size-3.5 text-ink" />
+        </div>
+      </div>
+
+      <div className="bg-white">
+        <iframe
+          src={embedUrl}
+          title={`Registro en Luma · ${title}`}
+          className="block h-[540px] w-full border-0 sm:h-[470px]"
+          allow="fullscreen; payment"
+          loading="lazy"
+          tabIndex={0}
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/15 px-4 py-2">
+        <span className="micro text-steel">Formulario oficial · Luma</span>
+        <span className="micro text-ink/70">{title}</span>
+      </div>
+    </div>
+  );
+}
+
 export function EventStatusBadge({
   status,
   tone = "light",

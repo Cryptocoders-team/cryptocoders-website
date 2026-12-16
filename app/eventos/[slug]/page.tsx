@@ -11,7 +11,12 @@ import {
   getEffectiveEventStatus,
   getPublicEvent,
 } from "@/lib/events";
-import { EventFactsGrid, EventStatusBadge, EventTalksList } from "@/components/event-view";
+import {
+  EventFactsGrid,
+  EventRegistrationEmbed,
+  EventStatusBadge,
+  EventTalksList,
+} from "@/components/event-view";
 import { PageHero, PageShell } from "@/components/ui";
 import EventCountdown from "@/components/fx/event-countdown";
 import Reveal from "@/components/fx/reveal";
@@ -157,6 +162,16 @@ async function EventDetails({ params }: EventRouteProps) {
               <EventTalksList talks={event.talks} tone="light" revealStagger />
             </div>
           ) : null}
+
+          {effectiveStatus !== "past" && event.registrationEmbedUrl && (
+            <div data-reveal className="mt-8">
+              <EventRegistrationEmbed
+                embedUrl={event.registrationEmbedUrl}
+                fallbackUrl={event.registrationUrl}
+                title={event.title}
+              />
+            </div>
+          )}
 
           {noteText && (
             <div
