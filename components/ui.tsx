@@ -2,6 +2,7 @@ import { ViewTransition } from "react";
 import SplitTitle from "./fx/split-title";
 import Scramble from "./fx/scramble";
 import SpinCross from "./fx/spin-cross";
+import { NAV } from "@/lib/content";
 
 /** Envoltorio de cada página: define las transiciones direccionales entre rutas. */
 export function PageShell({ children }: { children: React.ReactNode }) {
@@ -18,9 +19,9 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 
 export function GridOverlay() {
   return (
-    <div className="grid-overlay" aria-hidden>
-      {Array.from({ length: 5 }, (_, i) => (
-        <span key={i} />
+    <div className="grid-overlay" style={{ "--nav-columns": NAV.length } as React.CSSProperties} aria-hidden>
+      {NAV.map((item) => (
+        <span key={item.code} />
       ))}
     </div>
   );
@@ -28,9 +29,13 @@ export function GridOverlay() {
 
 export function Markers({ className }: { className?: string }) {
   return (
-    <div className={`markers ${className ?? ""}`} aria-hidden>
-      {["N1", "N2", "N3", "N4", "N5"].map((n) => (
-        <span key={n}>{n}</span>
+    <div
+      className={`markers ${className ?? ""}`}
+      style={{ "--nav-columns": NAV.length } as React.CSSProperties}
+      aria-hidden
+    >
+      {NAV.map((item) => (
+        <span key={item.code}>{item.code}</span>
       ))}
     </div>
   );

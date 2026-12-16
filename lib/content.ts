@@ -3,6 +3,12 @@
 export const ORG = {
   name: "cryptocoders",
   github: "https://github.com/Cryptocoders-team",
+  community: [
+    { label: "Telegram", href: "https://t.me/+WGwGrfiolfoxOTJh", icon: "telegram" as const },
+    { label: "WhatsApp", href: "https://chat.whatsapp.com/GKlDREUFobv2FgCiaeHzWS", icon: "whatsapp" as const },
+    { label: "X", href: "https://twitter.com/CryptoCodders", icon: "x" as const },
+    { label: "Todos los canales", href: "https://linktr.ee/crypto_coders", icon: "linktree" as const },
+  ],
   founded: "14.11.2023",
   city: "La Paz, Bolivia",
   about:
@@ -16,9 +22,10 @@ export const ORG = {
 export const NAV = [
   { href: "/", label: "Inicio", code: "N1" },
   { href: "/trayectoria", label: "Trayectoria", code: "N2" },
-  { href: "/equipo", label: "Equipo", code: "N3" },
-  { href: "/proyectos", label: "Proyectos", code: "N4" },
-  { href: "/comunidad", label: "Comunidad", code: "N5" },
+  { href: "/eventos", label: "Eventos", code: "N3" },
+  { href: "/equipo", label: "Equipo", code: "N4" },
+  { href: "/proyectos", label: "Proyectos", code: "N5" },
+  { href: "/comunidad", label: "Comunidad", code: "N6" },
 ] as const;
 
 export type TimelineYear = {
@@ -31,7 +38,7 @@ export type Kind = "bootcamp" | "hackathon" | "feria" | "evento" | "alianza" | "
 export const TIMELINE: TimelineYear[] = [
   {
     year: "2023",
-    phase: "Fase 01 · Fundación",
+    phase: "Fundación",
     events: [
       { title: "Fundación de la comunidad", when: "14 Nov", kind: "hito" },
       { title: "Talleres de Bitcoin · Semana Aniversario Informática", kind: "evento" },
@@ -40,7 +47,7 @@ export const TIMELINE: TimelineYear[] = [
   },
   {
     year: "2024",
-    phase: "Fase 02 · Expansión",
+    phase: "Expansión",
     events: [
       { title: "Feria de Grupos de Estudio", when: "I/2024", kind: "feria" },
       { title: "Bootcamp Blockchain · 2da edición", when: "I/2024", kind: "bootcamp" },
@@ -53,7 +60,7 @@ export const TIMELINE: TimelineYear[] = [
   },
   {
     year: "2025",
-    phase: "Fase 03 · Consolidación",
+    phase: "Consolidación",
     events: [
       { title: "Feria de Grupos de Estudio", when: "I/2025", kind: "feria" },
       { title: "Bootcamp Blockchain · 3ra edición", when: "I/2025", kind: "bootcamp" },
@@ -65,7 +72,7 @@ export const TIMELINE: TimelineYear[] = [
   },
   {
     year: "2026",
-    phase: "Fase 04 · En curso",
+    phase: "En curso",
     events: [{ title: "Bootcamp Blockchain · 5ta edición", when: "I/2026", kind: "bootcamp" }],
   },
 ];
@@ -136,9 +143,11 @@ export const IMPACT = [
   { value: "80–120", label: "Asistentes en hackathons" },
 ];
 
+const timelineEvents = TIMELINE.flatMap((year) => year.events);
+
 export const STATS = [
-  { value: 5, pad: 2, label: "Ediciones de bootcamp" },
-  { value: 2, pad: 2, label: "Buildathons" },
-  { value: 10, pad: 2, label: "Comunidades aliadas" },
-  { value: 3, pad: 2, label: "Proyectos open source" },
+  { value: timelineEvents.filter((event) => event.kind === "bootcamp").length, pad: 2, label: "Ediciones de bootcamp" },
+  { value: timelineEvents.filter((event) => event.kind === "hackathon").length, pad: 2, label: "Buildathons" },
+  { value: ALLIES.length, pad: 2, label: "Comunidades aliadas" },
+  { value: PROJECTS.length, pad: 2, label: "Proyectos open source" },
 ];

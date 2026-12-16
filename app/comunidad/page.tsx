@@ -22,7 +22,7 @@ export default function Comunidad() {
         lines={["Comunidad", "Aliada"]}
         tail=".peers"
         intro="Construimos en red con comunidades de Bolivia, Latinoamérica y el mundo: del ecosistema Ethereum a Google Developer Groups, DAOs y asociaciones blockchain."
-        code="PEERS CONECTADOS: 10 · LATENCIA: 0 MS"
+        code={`PEERS CONECTADOS: ${String(ALLIES.length).padStart(2, "0")}`}
       />
 
       <div className="relative z-[2] bg-red py-4 text-white">

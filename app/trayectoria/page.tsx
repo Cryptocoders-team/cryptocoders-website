@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { KIND_LABEL, TIMELINE } from "@/lib/content";
 import { PageHero, PageShell, SectionHead } from "@/components/ui";
 import Reveal from "@/components/fx/reveal";
@@ -27,16 +28,17 @@ const LEGEND_STYLE: Record<string, string> = {
 const total = TIMELINE.reduce((n, y) => n + y.events.length, 0);
 // Número de registro global de cada evento (#01, #02…)
 const offsets = TIMELINE.map((_, i) => TIMELINE.slice(0, i).reduce((n, y) => n + y.events.length, 0));
+const phaseLabel = (phase: string, index: number) => `Fase ${String(index + 1).padStart(2, "0")} · ${phase}`;
 
 export default function Trayectoria() {
   return (
     <PageShell>
       <PageHero
         label="Registro:"
-        lines={["Trayectoria", "2023 → hoy"]}
+        lines={["Trayectoria", `${TIMELINE[0]?.year ?? ""} → hoy`]}
         tail=".log"
         intro="Desde la fundación de la comunidad el 14 de noviembre de 2023: bootcamps, ferias de grupos de estudio, buildathons y alianzas con el ecosistema Ethereum."
-        code={`EVENTOS REGISTRADOS: ${String(total).padStart(2, "0")} · FASES: 04`}
+        code={`EVENTOS REGISTRADOS: ${String(total).padStart(2, "0")} · FASES: ${String(TIMELINE.length).padStart(2, "0")}`}
       />
 
       {/* Barra de fases tipo panel de misión */}
@@ -49,7 +51,9 @@ export default function Trayectoria() {
           <div data-reveal="stagger" className="mt-6 grid grid-cols-2 gap-x-2 gap-y-8 md:grid-cols-4">
             {TIMELINE.map((y, i) => (
               <div key={y.year}>
-                <p className={`micro mb-2 ${i === TIMELINE.length - 1 ? "text-red" : "text-cloud/70"}`}>{y.phase}</p>
+                <p className={`micro mb-2 ${i === TIMELINE.length - 1 ? "text-red" : "text-cloud/70"}`}>
+                  {phaseLabel(y.phase, i)}
+                </p>
                 <span
                   className={`block h-2 ${i === TIMELINE.length - 1 ? "bg-red" : "bg-blue"}`}
                   style={{ opacity: 0.55 + i * 0.15 }}
@@ -73,7 +77,7 @@ export default function Trayectoria() {
         {TIMELINE.map((y, yi) => (
           <section key={y.year} className="wrap grid gap-8 py-16 md:grid-cols-[1fr_3fr] md:py-24">
             <div className="md:sticky md:top-[calc(var(--header-h)+24px)] md:self-start" data-reveal>
-              <p className="micro text-red">{y.phase}</p>
+              <p className="micro text-red">{phaseLabel(y.phase, yi)}</p>
               <h2 className="display text-[clamp(72px,11vw,168px)] leading-none">{y.year}</h2>
               <PixelField cols={8} rows={3} className="mt-6 w-32" />
             </div>
@@ -82,7 +86,7 @@ export default function Trayectoria() {
                 const n = offsets[yi] + ei + 1;
                 return (
                   <li
-                    key={e.title + e.when}
+                    key={`${y.year}-${ei}`}
                     className="group relative flex min-h-44 flex-col justify-between border border-ink/15 bg-paper/70 p-5 backdrop-blur-sm transition-colors hover:border-ink"
                   >
                     <div className="flex items-start justify-between gap-4">
@@ -108,10 +112,15 @@ export default function Trayectoria() {
       <Reveal className="relative z-[2]">
         <section className="wrap pb-28">
           <SectionHead num="→" title="Siguiente bloque" note="La cadena sigue creciendo" />
-          <p className="mt-8 max-w-2xl text-lg leading-relaxed text-ink/80" data-reveal>
-            La quinta edición del Bootcamp Blockchain está en marcha en I/2026. Cada edición suma estudiantes, proyectos y
-            nuevas alianzas al registro de la comunidad.
-          </p>
+          <div className="mt-8 flex flex-wrap items-end justify-between gap-6" data-reveal>
+            <p className="max-w-2xl text-lg leading-relaxed text-ink/80">
+              El registro histórico reúne las actividades de la comunidad. Consulta la agenda para encontrar las convocatorias
+              vigentes y sus detalles de inscripción.
+            </p>
+            <Link href="/eventos" className="btn btn-solid">
+              Ver eventos <span aria-hidden>→</span>
+            </Link>
+          </div>
         </section>
       </Reveal>
     </PageShell>

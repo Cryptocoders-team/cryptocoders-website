@@ -15,11 +15,13 @@ type Pose = { x: number; y: number; s: number; o: number };
 
 /** Posición del isotipo 3D para cada ruta, en fracciones del viewport. */
 function poseFor(path: string, mobile: boolean): Pose {
+  const quietPage = ["/eventos", "/admin"].some((base) => path === base || path.startsWith(`${base}/`));
   if (mobile) {
-    return path === "/"
-      ? { x: 0.2, y: 0.25, s: 0.3, o: 0.45 }
-      : { x: 0.28, y: -0.04, s: 0.16, o: 0.4 };
+    if (path === "/") return { x: 0.2, y: 0.25, s: 0.3, o: 0.45 };
+    if (quietPage) return { x: 0.36, y: -0.18, s: 0.08, o: 0.16 };
+    return { x: 0.28, y: -0.04, s: 0.16, o: 0.4 };
   }
+  if (quietPage) return { x: 0.36, y: -0.16, s: 0.18, o: 0.24 };
   switch (path) {
     case "/":
       return { x: 0.29, y: -0.04, s: 0.52, o: 1 };

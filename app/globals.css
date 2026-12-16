@@ -76,14 +76,14 @@ body {
     z-index: 2;
   }
 
-  /* Retícula de 5 columnas N1–N5 que recorre todo el sitio */
+  /* Retícula alineada con las columnas de navegación */
   .grid-overlay {
     position: fixed;
     inset: 0;
     z-index: 0;
     pointer-events: none;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(var(--nav-columns, 5), 1fr);
     padding-inline: var(--gutter);
     max-width: 1600px;
     margin-inline: auto;
@@ -95,16 +95,33 @@ body {
     border-right: 1px solid var(--line);
   }
 
-  /* Marcas de registro N1…N5 */
+  /* Marcas de registro alineadas con la navegación */
   .markers {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(var(--nav-columns, 5), 1fr);
     color: var(--red);
   }
   .markers span {
     font-family: var(--font-space-mono), monospace;
     font-size: 10px;
     padding: 6px 0 6px 6px;
+  }
+
+  /* Metadatos de eventos y campos legibles en móvil. */
+  .event-meta,
+  .event-capacity,
+  .form-label,
+  .form-error {
+    font-size: clamp(12px, 1.15vw, 14px);
+    line-height: 1.5;
+  }
+  .form-label {
+    display: block;
+    font-weight: 600;
+  }
+  .form-error {
+    color: var(--red);
+    font-weight: 600;
   }
 
   /* Cruz de registro */
